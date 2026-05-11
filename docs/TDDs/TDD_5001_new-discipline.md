@@ -24,7 +24,7 @@ Centralizar el registro de sanciones disciplinarias aplicadas a socios, especifi
 - El sistema debe validar que `end_date` sea estrictamente posterior a `start_date` (regla de negocio del TP integrador).
 - El sistema debe validar que el socio referenciado (`member_id`) exista en el sistema.
 - El campo `reason` no puede estar vacío; una sanción sin motivo no aporta al historial.
-- La sanción debe crearse con `is_active` en `true` por defecto.
+- La sanción debe crearse con `deleted_at` en `null` por defecto (registro activo).
 - Al finalizar, el sistema debe devolver la sanción creada con su `id` (UUID) y los campos guardados.
 
 ## Diseño Técnico (RFC)
@@ -38,7 +38,7 @@ Se definirá la entidad `Discipline` con las siguientes propiedades y restriccio
 - `start_date`: Fecha de inicio de la vigencia de la sanción (`@db.Date`).
 - `end_date`: Fecha de fin de la vigencia; debe ser estrictamente posterior a `start_date` (`@db.Date`).
 - `is_total_suspension`: Booleano; `true` indica suspensión total, `false` indica restricción parcial. Por defecto `false`.
-- `is_active`: Booleano; indica si la sanción está vigente en el sistema. Por defecto `true`. Utilizado para baja lógica (ver TDD-5003).
+- `deleted_at`: Fecha/hora de baja lógica; `null` mientras la sanción esté activa, valor = momento de baja (ver TDD-5003).
 - `member_id`: UUID del socio sancionado (FK → `Member.id`).
 
 ### Contrato de API (@alentapp/shared)
