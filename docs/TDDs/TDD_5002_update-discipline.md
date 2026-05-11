@@ -21,7 +21,7 @@ Permitir al personal del club corregir o ajustar los datos de una sanción disci
 
 ### Criterios de Aceptación
 
-- El sistema debe validar que la sanción a modificar exista y esté activa (`is_active: true`).
+- El sistema debe validar que la sanción a modificar exista y esté activa (`deleted_at` nulo).
 - El sistema debe permitir actualizar uno, varios o todos los campos permitidos: `reason`, `start_date`, `end_date`, `is_total_suspension` (actualización parcial).
 - Si se modifican las fechas, `end_date` debe seguir siendo estrictamente posterior a `start_date`.
 - Si se modifica `reason`, no puede quedar vacío.
@@ -56,7 +56,7 @@ Se utilizará el paquete compartido para definir el cuerpo de la petición. Todo
 1. **Puerto:** `DisciplineRepository` (métodos `findActiveById(id: string)` y `update(id: string, data: UpdateDisciplineRequest)`).
 2. **Servicio de dominio:** `DisciplineValidator` (reutilización de las reglas de validación de fechas y presencia de motivo definidas en TDD-5001).
 3. **Caso de uso:** `UpdateDisciplineUseCase` (verifica existencia, aplica validaciones y persiste los cambios parciales).
-4. **Adaptador de salida:** `PostgresDisciplineRepository` (actualización con Prisma sin modificar `is_active`).
+4. **Adaptador de salida:** `PostgresDisciplineRepository` (actualización con Prisma sin modificar `deleted_at`).
 5. **Adaptador de entrada:** `DisciplineController` (ruta HTTP PUT, extrae `id` de la URL y mapea excepciones a códigos HTTP).
 
 ## Casos de Borde y Errores
