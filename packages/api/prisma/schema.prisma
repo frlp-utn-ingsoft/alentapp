@@ -76,13 +76,13 @@ model Enrollment {
 }
 
 model Discipline {
-    id                  String    @id @default(uuid()) @db.Uuid
+    id                  String    @id @default(uuid())
     reason              String
     start_date          DateTime  @db.Date
     end_date            DateTime  @db.Date
     is_total_suspension Boolean   @default(false)
     deleted_at          DateTime?
-    member_id           String    @db.Uuid
+    member_id           String
     member              Member    @relation(fields: [member_id], references: [id])
 
     @@map("disciplines")
