@@ -111,3 +111,30 @@ export interface UpdatePaymentRequest {
   status: 'Paid';
   payment_date: string; // ISO 8601 (YYYY-MM-DDTHH:mm:ssZ)
 }
+
+// ==========================================
+// Discipline
+// ==========================================
+export interface DisciplineDTO {
+    id: string;
+    reason: string;
+    start_date: string;           // fecha en formato YYYY-MM-DD
+    end_date: string;             // fecha en formato YYYY-MM-DD
+    is_total_suspension: boolean; // true si es suspensión total, false si es parcial
+    member_id: string;
+}
+
+export interface CreateDisciplineRequest {
+    reason: string;               // no puede estar vacío
+    start_date: string;           // fecha en formato YYYY-MM-DD
+    end_date: string;             // fecha en formato YYYY-MM-DD, tiene que ser posterior a start_date
+    is_total_suspension: boolean; // true si es suspensión total, false si es parcial
+    member_id: string;            // UUID del socio sancionado
+}
+
+export interface UpdateDisciplineRequest {
+    reason?: string;
+    start_date?: string;          // fecha en formato YYYY-MM-DD
+    end_date?: string;            // fecha en formato YYYY-MM-DD
+    is_total_suspension?: boolean;
+}
