@@ -20,7 +20,15 @@ type DBDiscipline = {
 export class PostgresDisciplineRepository implements DisciplineRepository {
 
     async save(data: CreateDisciplineRequest): Promise<DisciplineDTO> {
-        const discipline = await prisma.discipline.create({ data });
+        const discipline = await prisma.discipline.create({
+            data: {
+                reason: data.reason,
+                start_date: new Date(data.start_date),
+                end_date: new Date(data.end_date),
+                is_total_suspension: data.is_total_suspension,
+                member_id: data.member_id,
+            },
+        });
         return this.mapToDTO(discipline);
     }
 
