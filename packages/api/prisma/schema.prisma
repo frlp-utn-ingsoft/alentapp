@@ -42,6 +42,7 @@ model Member {
 
     enrollments Enrollment[]
     payments    Payment[]
+    equipment_loans EquipmentLoan[]
 
     @@map("members") // Para que en la DB la tabla se llame 'members' en minúscula
 }
@@ -88,3 +89,25 @@ model Payment {
 
     @@map("payments")
 }
+
+enum EquipmentLoanStatus {
+    Prestado
+    Devuelto
+    Dañado
+    Cancelado
+}
+
+model EquipmentLoan {
+    id         String              @id @default(uuid())
+    item_name  String
+    status     EquipmentLoanStatus @default(Prestado)
+    loan_date  DateTime            @default(now())
+    due_date DateTime?
+    member_id  String
+
+    member Member @relation(fields: [member_id], references: [id])
+
+    @@map("equipment_loans")
+}
+
+
