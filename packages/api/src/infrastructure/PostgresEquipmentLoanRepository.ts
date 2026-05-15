@@ -75,7 +75,7 @@ export class PostgresEquipmentLoanRepository implements EquipmentLoanRepository 
             item_name: loan.item_name,
             status: loan.status as EquipmentLoanStatus,
             loan_date: loan.loan_date.toISOString(),
-            due_date: loan.due_date ? loan.return_date.toISOString() : null,
+            due_date: loan.due_date ? loan.due_date.toISOString() : null,
             member_id: loan.member_id,
         };
     }
