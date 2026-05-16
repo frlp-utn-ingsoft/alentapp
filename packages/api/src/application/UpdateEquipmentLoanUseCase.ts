@@ -17,7 +17,7 @@ export class UpdateEquipmentLoanUseCase {
         }
 
         let dueDate: string | undefined = undefined;
-        if (data.status === 'Devuelto' || data.status === 'Dañado') {
+        if (data.status === 'Devuelto' || data.status === 'Dañado' || data.status === 'Cancelado') {
             dueDate = new Date().toISOString();
         }
 

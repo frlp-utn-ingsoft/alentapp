@@ -11,6 +11,6 @@ export class CancelEquipmentLoanUseCase {
     async execute(id: string): Promise<EquipmentLoanDTO> {
         await this.validator.validateCanCancel(id);
 
-        return this.equipmentLoanRepo.updateStatus(id, 'Cancelado');
+        return this.equipmentLoanRepo.updateStatus(id, 'Cancelado', new Date().toISOString());
     }
 }
