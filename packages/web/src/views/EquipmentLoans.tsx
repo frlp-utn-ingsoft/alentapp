@@ -269,7 +269,7 @@ export function EquipmentLoansView() {
                                 <Table.Cell fontWeight="semibold">{l.member_name}</Table.Cell>
                                 <Table.Cell>{l.item_name}</Table.Cell>
                                 <Table.Cell>{formatDate(l.loan_date)}</Table.Cell>
-                                <Table.Cell>{formatDate(l.return_date)}</Table.Cell>
+                                <Table.Cell>{formatDate(l.due_date)}</Table.Cell>
                                 <Table.Cell>
                                     <Box 
                                         display="inline-block" 
