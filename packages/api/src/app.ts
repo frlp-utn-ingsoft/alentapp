@@ -37,6 +37,7 @@ import { CreateEquipmentLoanUseCase } from './application/CreateEquipmentLoanUse
 import { GetEquipmentLoansUseCase } from './application/GetEquipmentLoansUseCase.js';
 import { UpdateEquipmentLoanUseCase } from './application/UpdateEquipmentLoanUseCase.js';
 import { EquipmentLoanController } from './delivery/EquipmentLoanController.js';
+import { CancelEquipmentLoanUseCase } from './application/CancelEquipmentLoanUseCase.js';
 
 export function buildApp() {
     const server = Fastify({
@@ -159,16 +160,19 @@ export function buildApp() {
     const createEquipmentLoanUseCase = new CreateEquipmentLoanUseCase(equipmentLoanRepo, equipmentLoanValidator);
     const getEquipmentLoansUseCase = new GetEquipmentLoansUseCase(equipmentLoanRepo);
     const updateEquipmentLoanUseCase = new UpdateEquipmentLoanUseCase(equipmentLoanRepo, equipmentLoanValidator);
+    const cancelEquipmentLoanUseCase = new CancelEquipmentLoanUseCase(equipmentLoanRepo, equipmentLoanValidator);
 
     const equipmentLoanController = new EquipmentLoanController(
         createEquipmentLoanUseCase,
         getEquipmentLoansUseCase,
-        updateEquipmentLoanUseCase
+        updateEquipmentLoanUseCase,
+        cancelEquipmentLoanUseCase
     );
 
     server.get('/api/v1/equipment-loans', equipmentLoanController.getAll.bind(equipmentLoanController));
     server.post('/api/v1/equipment-loans', equipmentLoanController.create.bind(equipmentLoanController));
     server.patch('/api/v1/equipment-loans/:id/status', equipmentLoanController.updateStatus.bind(equipmentLoanController));
+    server.patch('/api/v1/equipment-loans/:id/cancel', equipmentLoanController.cancel.bind(equipmentLoanController));
 
     server.get('/', async (req, rep) => {
         rep.status(200).send({ msg: 'asd' })

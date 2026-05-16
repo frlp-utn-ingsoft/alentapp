@@ -2,6 +2,7 @@ import { FastifyRequest, FastifyReply } from 'fastify';
 import { CreateEquipmentLoanUseCase } from '../application/CreateEquipmentLoanUseCase.js';
 import { GetEquipmentLoansUseCase } from '../application/GetEquipmentLoansUseCase.js';
 import { UpdateEquipmentLoanUseCase } from '../application/UpdateEquipmentLoanUseCase.js';
+import { CancelEquipmentLoanUseCase } from '../application/CancelEquipmentLoanUseCase.js';
 import { CreateEquipmentLoanRequest, UpdateEquipmentLoanRequest } from '@alentapp/shared';
 
 export class EquipmentLoanController {
@@ -9,6 +10,7 @@ export class EquipmentLoanController {
         private readonly createEquipmentLoanUseCase: CreateEquipmentLoanUseCase,
         private readonly getEquipmentLoansUseCase: GetEquipmentLoansUseCase,
         private readonly updateEquipmentLoanUseCase: UpdateEquipmentLoanUseCase,
+        private readonly cancelEquipmentLoanUseCase: CancelEquipmentLoanUseCase,
     ) {}
 
     async getAll(_request: FastifyRequest, reply: FastifyReply) {
@@ -49,6 +51,22 @@ export class EquipmentLoanController {
         try {
             const { id } = request.params;
             const loan = await this.updateEquipmentLoanUseCase.execute(id, request.body);
+            return reply.status(200).send({ data: loan });
+        } catch (error: any) {
+            if (error.message.includes('No existe un préstamo')) {
+                return reply.status(404).send({ error: error.message });
+            }
+            return reply.status(400).send({ error: error.message });
+        }
+    }
+
+    async cancel(
+        request: FastifyRequest<{ Params: { id: string } }>,
+        reply: FastifyReply,
+    ) {
+        try {
+            const { id } = request.params;
+            const loan = await this.cancelEquipmentLoanUseCase.execute(id);
             return reply.status(200).send({ data: loan });
         } catch (error: any) {
             if (error.message.includes('No existe un préstamo')) {
