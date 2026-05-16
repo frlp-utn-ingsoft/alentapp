@@ -36,8 +36,22 @@ export class EquipmentLoanValidator {
         const loan = await this.equipmentLoanRepo.findById(id);
         if (!loan) throw new Error('No existe un préstamo con ese ID');
 
-        if (loan.status === 'Prestado' || loan.status === 'Dañado' || loan.status === 'Cancelado') {
+        if (loan.status === 'Devuelto' || loan.status === 'Dañado' || loan.status === 'Cancelado') {
             throw new Error('El préstamo ya está cerrado y no puede modificarse');
         }
     }
+    
+
+    async validateCanCancel(id: string): Promise<void> {
+        const loan = await this.equipmentLoanRepo.findById(id);
+        if (!loan) throw new Error('No existe un préstamo con ese ID');
+
+        if (loan.status === 'Devuelto' || loan.status === 'Dañado') {
+            throw new Error('No se puede cancelar un préstamo que ya fue devuelto o está dañado');
+        }
+        
+        if (loan.status === 'Cancelado') {
+            throw new Error('El préstamo ya se encuentra cancelado');
+        }
+    }    
 }
