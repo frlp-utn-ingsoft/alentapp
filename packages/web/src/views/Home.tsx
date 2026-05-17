@@ -1,5 +1,5 @@
 import { Box, SimpleGrid, Heading, Text, VStack } from "@chakra-ui/react";
-import { LuUsers, LuDumbbell, LuClipboardList, LuWallet } from "react-icons/lu";
+import { LuUsers, LuDumbbell, LuClipboardList, LuWallet, LuShieldAlert } from "react-icons/lu";
 import { SectionCard } from "../components/SectionCard";
 
 export function HomeView() {
@@ -45,13 +45,19 @@ export function HomeView() {
           icon={LuClipboardList}
         />
 
-        <SectionCard 
+        <SectionCard
           title="Pagos"
           description="Registra pagos mensuales, consulta estados de deuda y administra comprobantes financieros."
           to="/payments"
           icon={LuWallet}
         />
 
+        <SectionCard
+          title="Sanciones"
+          description="Registrá y gestioná las medidas disciplinarias aplicadas a los socios por la comisión directiva."
+          to="/disciplines"
+          icon={LuShieldAlert}
+        />
         <SectionCard 
           title="Préstamos"
           description="Gestiona los préstamos de materiales y recursos a los socios de categorías autorizadas."
