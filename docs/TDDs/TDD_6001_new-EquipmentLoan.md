@@ -21,7 +21,7 @@ Permitir registrar los prestamos de un equipamento a un socio, asegurando la tra
 ### 1.2 User Personas
 
 - Nombre: Personal del Club (administrativo/encargado).
-- Necesidad: Registrar de prestamos de equipamento de forma rapida y confiable, asegurando que el recurso este disponible y evitando asignaciones duplicadas
+- Necesidad: Registrar de prestamos de equipamento de forma rapida y confiable
 
 ---
 
@@ -29,7 +29,6 @@ Permitir registrar los prestamos de un equipamento a un socio, asegurando la tra
 
 - Como persona del club, quiero registrar un prestamo de equipamento para llevar un control de quien lo tiene.
 - Como sistema, quiero registrar automáticamente la fecha `loan_Date` del préstamo para asegurar trazabilidad.
-- Como personal del club, quiero recibir una confirmación al registrar el préstamo para asegurar que la operación fue exitosa.
 - Como sistema, quiero validar la categoría del socio para permitir préstamos solo a socios "Senior" o "Lifetime".
 
 ---
@@ -41,11 +40,11 @@ Permitir registrar los prestamos de un equipamento a un socio, asegurando la tra
 ```ts 
 interface EquipmentLoan {
     id: string;
-    userId: sting;
     item_name: string;
     loan_Date: Date;
-    returnDate?: Date;
-    status: "LOANED" | "RETURNED" | "DAMAGED";
+    dueDate?: Date;
+    status: "Prestado" | "Devuelto" | "Dañado" | "Cancelado";
+    member_id: string;
 }
 ```
 ---
@@ -60,7 +59,7 @@ Se definirán los tipos en el paquete compartido:
 
 ```ts
 {
-    userId: string;
+    member_id: string;
     item_name: string;
 }
 ```
@@ -75,10 +74,7 @@ Se define el contrato que la capa de dominio requiere para interactuar con la pe
 ```ts
 export interface EquipmentLoanRepository {
   
-  create(loan: EquipmentLoan): Promise<EquipmentLoan>;
-
-  findLoanedByItemName(item_name: string): Promise<EquipmentLoan | null>;
-
+  save(loan: EquipmentLoan): Promise<EquipmentLoan>;
 }
 ```
 
@@ -86,7 +82,7 @@ export interface EquipmentLoanRepository {
 
 Describir paso a paso qué hace el sistema al recibir una petición para crear un préstamo de equipamiento:
 
-1. Validar los datos de entrada (`userId`, `item_name`).
+1. Validar los datos de entrada ('member_id').
 2. Verificar que el usuario exista en el sistema.
 3. Verificar la categoría del usuario:
    - Si es "Cadet" → rechazar operación.
@@ -94,7 +90,7 @@ Describir paso a paso qué hace el sistema al recibir una petición para crear u
 4. Mapear el DTO de entrada a la entidad de dominio `EquipmentLoan`.
 5. Asignar valores por defecto:
    - `loan_Date`: fecha actual.
-   - `status`: LOANED.
+   - `status`: Prestadp.
 6. Persistir la entidad a través del repositorio `EquipmentLoanRepository`.
 7. Retornar el préstamo creado como respuesta.
 
@@ -108,8 +104,7 @@ Describir paso a paso qué hace el sistema al recibir una petición para crear u
 |----------------------------------------|---------------------------------------------------------------------|--------------------------|
 | Usuario inexistente                    | Mensaje: "El usuario no existe"                                     | 404 Not Found            |
 | Usuario categoría "Cadet"              | Mensaje: "Los socios Cadet no pueden solicitar préstamos"           | 403 Forbidden            |
-| Equipamiento inexistente               | Mensaje: "El equipamiento no existe"                                | 404 Not Found            |
-| Prestamo registrado                    | Mensaje: "Prestamo registrado correctamente"                        | 200 OK                   |
+| Prestamo registrado                    | Mensaje: "Prestamo registrado correctamente"                        | 201 OK                   |
 | Datos incompletos o inválidos          | Mensaje: "Datos inválidos"                                          | 400 Bad Request          |
 | Error de conexión a base de datos      | Mensaje: "Error interno, reintente más tarde"                       | 500 Internal Server Error|
 | Error inesperado del servidor          | Mensaje: "Error interno, reintente más tarde"                       | 500 Internal Server Error|
@@ -119,6 +114,6 @@ Describir paso a paso qué hace el sistema al recibir una petición para crear u
 ## 5. Observaciones
 
 - Índices en base de datos: Se recomienda indexar el campo itemName o el identificador del equipamiento para optimizar búsquedas al verificar si está prestado. Esto mejora la performance en consultas frecuentes.
-- Uso de enums para status: Definir los estados (LOANED, RETURNED, DAMAGED) como enum en lugar de strings sueltos reduce errores de tipeo y mejora la consistencia en todo el sistema.
+- Uso de enums para status: Definir los estados (Prestado, Devuelto, Dañado, Cancelado) como enum en lugar de strings sueltos reduce errores de tipeo y mejora la consistencia en todo el sistema.
 
 ---
