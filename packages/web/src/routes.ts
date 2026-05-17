@@ -37,9 +37,10 @@ export let router = createBrowserRouter([
         path: "/disciplines",
         Component: DisciplinesView,
       },
+      {
         path: "/equipment-loans",
         Component: EquipmentLoansView,
-      },      
+      },
     ],
   },
 ]);
