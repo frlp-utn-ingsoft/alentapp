@@ -51,6 +51,14 @@ export function HomeView() {
           to="/payments"
           icon={LuWallet}
         />
+
+        <SectionCard 
+          title="Préstamos"
+          description="Gestiona los préstamos de materiales y recursos a los socios de categorías autorizadas."
+          to="/equipment-loans"
+          icon={LuClipboardList}
+        />
+                
       </SimpleGrid>
     </Box>
   );
