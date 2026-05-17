@@ -1,6 +1,6 @@
 ---
 id: 5003
-estado: Pendiente
+estado: Revision
 autor: Agustín Manrique
 fecha: 2026-05-03
 titulo: Baja de Sanción Disciplinaria (Eliminar)
@@ -11,43 +11,55 @@ titulo: Baja de Sanción Disciplinaria (Eliminar)
 ## Contexto de Negocio (PRD)
 
 ### Objetivo
-Permitir al personal del club dar de baja una sanción disciplinaria, desactivándola del sistema sin eliminar el registro físico para preservar el historial de medidas aplicadas.
+
+Permitir dar de baja una sanción disciplinaria del sistema mediante **borrado lógico**: el registro de `Discipline` permanece en la base de datos (preservando el historial y la integridad referencial) pero deja de considerarse activo para consultas y operaciones normales.
 
 ### User Persona
-* **Nombre**: Personal del Club (Administrativo).
-* **Necesidad**: Dar de baja una sanción disciplinaria que ya no corresponde aplicar, sin perder el registro histórico de la medida.
+
+- Nombre: Personal del Club (Administrativo).
+- Necesidad: Dar de baja una sanción disciplinaria que ya no corresponde aplicar, sin perder el registro histórico de la medida tomada.
 
 ### Criterios de Aceptación
-* El sistema debe validar que la sanción a dar de baja exista.
-* El sistema debe validar que la sanción no esté ya dada de baja (`is_active: false`).
-* La baja es lógica: el sistema cambia `is_active` a `false`, el registro se mantiene en la base de datos.
-* Al finalizar, el sistema debe retornar una respuesta vacía.
+
+- El sistema debe validar que exista una sanción **activa** (`deleted_at` nulo) con ese `id` antes de darla de baja.
+- El sistema debe aplicar **borrado lógico**: asignar la fecha/hora actual a `deleted_at`; el registro se mantiene en la base de datos.
+- La respuesta HTTP de éxito debe ser `204 No Content`.
 
 ## Diseño Técnico (RFC)
 
 ### Modelo de Datos
-Sin cambios en Prisma. Se actualiza el campo `is_active` a `false` en el registro existente.
+
+Se agrega el campo de baja lógica a la entidad `Discipline`:
+
+- `deleted_at`: `DateTime?`; `null` = sanción activa, valor = momento en que fue dada de baja. No se elimina físicamente la fila.
 
 ### Contrato de API (@alentapp/shared)
-* **Endpoint**: `DELETE /api/v1/disciplines/:id`
-* **Request Body**: None
-* **Response**: `204 No Content` en caso de éxito.
+
+No se envía cuerpo en la petición HTTP.
+
+- Endpoint: `DELETE /api/v1/disciplines/:id`
+- Request Body: ninguno.
+- Response: `204 No Content` en caso de éxito.
 
 ### Componentes de Arquitectura Hexagonal
-* **Domain**: Regla de baja lógica: no se elimina físicamente el registro.
-* **Application**: Caso de Uso `DeleteDiscipline`. Puerto: `DisciplineRepository.deactivate(id: string)`.
-* **Infrastructure**: Implementación con Prisma actualizando `is_active` a `false` y `DisciplineController` para la ruta DELETE.
+
+1. **Puerto:** `DisciplineRepository` (métodos `findActiveById(id: string)` y `softDelete(id: string)`).
+2. **Caso de uso:** `DeleteDisciplineUseCase` (verifica que la sanción exista y esté activa; ejecuta `softDelete`).
+3. **Adaptador de salida:** `PostgresDisciplineRepository` (actualización de `deleted_at` a `now()` con Prisma; no se ejecuta `delete` físico).
+4. **Adaptador de entrada:** `DisciplineController` (ruta HTTP DELETE, respuesta 204, mapeo de errores a códigos HTTP).
 
 ## Casos de Borde y Errores
-| Escenario               | Resultado Esperado                                 | Código HTTP               |
-| ----------------------- | -------------------------------------------------- | ------------------------- |
-| Sanción inexistente     | Mensaje: "No existe una sanción con ese ID"        | 404 Not Found             |
-| Sanción ya dada de baja | Mensaje: "La sanción ya se encuentra dada de baja" | 409 Conflict              |
-| Error de conexión a DB  | Mensaje: "Error interno, reintente más tarde"      | 500 Internal Server Error |
-| Baja exitosa            | Respuesta vacía                                    | 204 No Content            |
+
+| Escenario                          | Resultado Esperado                                 | Código HTTP               |
+| ---------------------------------- | -------------------------------------------------- | ------------------------- |
+| Sanción inexistente o ya dada de baja | Mensaje: "No existe una sanción con ese ID"     | 404 Not Found             |
+| Baja exitosa                       | Respuesta vacía                                    | 204 No Content            |
+| Error de conexión a DB             | Mensaje: "Error interno, reintente más tarde"      | 500 Internal Server Error |
 
 ## Plan de Implementación
-1. Agregar método `deactivate(id)` al puerto `DisciplineRepository`.
-2. Implementar el caso de uso `DeleteDiscipline`.
-3. Implementar el método `deactivate` en `PostgresDisciplineRepository`.
-4. Crear el endpoint `DELETE /api/v1/disciplines/:id` en `DisciplineController`.
+
+1. Agregar campo `deleted_at` al modelo `Discipline` en Prisma y ejecutar migración. Ajustar consultas de listado y alta para filtrar `deleted_at IS NULL`.
+2. Agregar método `softDelete(id)` al puerto `DisciplineRepository` e implementarlo en `PostgresDisciplineRepository`.
+3. Implementar `DeleteDisciplineUseCase`.
+4. Crear el endpoint `DELETE /api/v1/disciplines/:id` en `DisciplineController` y registrarlo en `app.ts`.
+4. En el frontend, agregar confirmación antes de ejecutar la baja y refrescar el listado al finalizar.
