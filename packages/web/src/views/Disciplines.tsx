@@ -11,7 +11,6 @@ import {
   Spinner,
   Center,
   Input,
-  Checkbox
 } from "@chakra-ui/react";
 import { LuPlus, LuPencil, LuTrash2, LuRefreshCw } from "react-icons/lu";
 import { useEffect, useState } from "react";
@@ -37,6 +36,13 @@ import {
   SelectItem,
   createListCollection
 } from "../components/ui/select";
+
+const suspensionTypes = createListCollection({
+  items: [
+    { label: "Suspensión total", value: "true" },
+    { label: "Restricción parcial", value: "false" },
+  ],
+});
 
 export function DisciplinesView() {
   const [disciplines, setDisciplines] = useState<DisciplineDTO[]>([]);
@@ -218,13 +224,23 @@ export function DisciplinesView() {
                   />
                 </Field>
 
-                <Field label="Tipo de suspensión">
-                  <Checkbox
-                    checked={formData.is_total_suspension}
-                    onCheckedChange={(e) => setFormData({ ...formData, is_total_suspension: !!e.checked })}
+                <Field label="Tipo de suspensión" required>
+                  <SelectRoot
+                    collection={suspensionTypes}
+                    value={[String(formData.is_total_suspension)]}
+                    onValueChange={(e) => setFormData({ ...formData, is_total_suspension: e.value[0] === "true" })}
                   >
-                    Suspensión total (si no está marcado, es restricción parcial)
-                  </Checkbox>
+                    <SelectTrigger>
+                      <SelectValueText placeholder="Seleccioná el tipo" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      {suspensionTypes.items.map((item) => (
+                        <SelectItem item={item} key={item.value}>
+                          {item.label}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </SelectRoot>
                 </Field>
               </Stack>
             </DialogBody>
