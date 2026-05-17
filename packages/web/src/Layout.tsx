@@ -67,13 +67,18 @@ function Layout() {
                                 _hover={{ color: "blue.500", textDecoration: "none" }}
                             >
                                 Pagos
-                            </Text>
+                            </Text>                            
                         </RouterLink>
                         <RouterLink to="/disciplines">
                             <Text
                                 fontWeight="semibold"
                                 fontSize="sm"
                                 textTransform="uppercase"
+                        <RouterLink to="/equipment-loans">
+                            <Text 
+                                fontWeight="semibold" 
+                                fontSize="sm" 
+                                textTransform="uppercase" 
                                 letterSpacing="wider"
                                 color="fg.muted"
                                 _hover={{ color: "blue.500", textDecoration: "none" }}
@@ -81,6 +86,9 @@ function Layout() {
                                 Sanciones
                             </Text>
                         </RouterLink>
+                                Préstamos
+                            </Text>
+                        </RouterLink>                        
                     </HStack>
                 </Flex>
             </Box>

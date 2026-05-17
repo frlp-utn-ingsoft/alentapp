@@ -6,6 +6,7 @@ import { SportsView } from "./views/Sports";
 import { EnrollmentsView } from "./views/Enrollments";
 import { PaymentsView } from "./views/Payments";
 import { DisciplinesView } from "./views/Disciplines";
+import { EquipmentLoansView } from "./views/EquipmentLoans";
 import Layout from "./Layout";
 
 export let router = createBrowserRouter([
@@ -36,6 +37,9 @@ export let router = createBrowserRouter([
         path: "/disciplines",
         Component: DisciplinesView,
       },
+        path: "/equipment-loans",
+        Component: EquipmentLoansView,
+      },      
     ],
   },
 ]);

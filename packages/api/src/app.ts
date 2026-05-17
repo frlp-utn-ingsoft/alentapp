@@ -37,6 +37,13 @@ import { GetDisciplinesUseCase } from './application/GetDisciplinesUseCase.js';
 import { UpdateDisciplineUseCase } from './application/UpdateDisciplineUseCase.js';
 import { DeleteDisciplineUseCase } from './application/DeleteDisciplineUseCase.js';
 import { DisciplineController } from './delivery/DisciplineController.js';
+import { PostgresEquipmentLoanRepository } from './infrastructure/PostgresEquipmentLoanRepository.js';
+import { EquipmentLoanValidator } from './domain/services/EquipmentLoanValidator.js';
+import { CreateEquipmentLoanUseCase } from './application/CreateEquipmentLoanUseCase.js';
+import { GetEquipmentLoansUseCase } from './application/GetEquipmentLoansUseCase.js';
+import { UpdateEquipmentLoanUseCase } from './application/UpdateEquipmentLoanUseCase.js';
+import { EquipmentLoanController } from './delivery/EquipmentLoanController.js';
+import { CancelEquipmentLoanUseCase } from './application/CancelEquipmentLoanUseCase.js';
 
 export function buildApp() {
     const server = Fastify({
@@ -171,11 +178,35 @@ export function buildApp() {
     server.put('/api/v1/disciplines/:id', disciplineController.update.bind(disciplineController));
     server.delete('/api/v1/disciplines/:id', disciplineController.delete.bind(disciplineController));
 
+    // ==========================================
+    // Equipment Loans
+    // ==========================================
+
+    const equipmentLoanRepo = new PostgresEquipmentLoanRepository();
+    const equipmentLoanValidator = new EquipmentLoanValidator(memberRepo, equipmentLoanRepo);
+    const createEquipmentLoanUseCase = new CreateEquipmentLoanUseCase(equipmentLoanRepo, equipmentLoanValidator);
+    const getEquipmentLoansUseCase = new GetEquipmentLoansUseCase(equipmentLoanRepo);
+    const updateEquipmentLoanUseCase = new UpdateEquipmentLoanUseCase(equipmentLoanRepo, equipmentLoanValidator);
+    const cancelEquipmentLoanUseCase = new CancelEquipmentLoanUseCase(equipmentLoanRepo, equipmentLoanValidator);
+
+    const equipmentLoanController = new EquipmentLoanController(
+        createEquipmentLoanUseCase,
+        getEquipmentLoansUseCase,
+        updateEquipmentLoanUseCase,
+        cancelEquipmentLoanUseCase
+    );
+
+    server.get('/api/v1/equipment-loans', equipmentLoanController.getAll.bind(equipmentLoanController));
+    server.post('/api/v1/equipment-loans', equipmentLoanController.create.bind(equipmentLoanController));
+    server.patch('/api/v1/equipment-loans/:id/status', equipmentLoanController.updateStatus.bind(equipmentLoanController));
+    server.patch('/api/v1/equipment-loans/:id/cancel', equipmentLoanController.cancel.bind(equipmentLoanController));
+
     server.get('/', async (req, rep) => {
         rep.status(200).send({ msg: 'asd' })
     });
 
     return server;
+
 }
 
 // Solo iniciar el servidor si el script se ejecuta directamente (no cuando es importado por vitest)

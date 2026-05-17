@@ -138,3 +138,25 @@ export interface UpdateDisciplineRequest {
     end_date?: string;            // fecha en formato YYYY-MM-DD
     is_total_suspension?: boolean;
 }
+// EquipmentLoan
+// ==========================================
+export type EquipmentLoanStatus = 'Prestado' | 'Devuelto' | 'Dañado' | 'Cancelado';
+
+export interface EquipmentLoanDTO {
+  id: string;
+  item_name: string;
+  status: EquipmentLoanStatus;
+  loan_date: string; // ISO Date String
+  due_date: string | null; // ISO Date String
+  member_id: string;
+  member_name?: string; // Opcional para joins
+}
+
+export interface CreateEquipmentLoanRequest {
+  item_name: string;
+  member_id: string;
+}
+
+export interface UpdateEquipmentLoanRequest {
+  status: EquipmentLoanStatus;
+}
