@@ -1,5 +1,6 @@
 import { Provider } from './components/ui/provider';
 import { Box, Container, Flex, Text, HStack } from '@chakra-ui/react';
+import { ColorModeButton } from './components/ui/color-mode';
 
 import { Outlet, Link as RouterLink } from "react-router";
 
@@ -93,6 +94,7 @@ function Layout() {
                                 Préstamos
                             </Text>
                         </RouterLink>                        
+                        <ColorModeButton />
                     </HStack>
                 </Flex>
             </Box>
