@@ -30,7 +30,7 @@ export class DisciplineController {
             if (error.message.includes('No existe un socio')) {
                 return reply.status(404).send({ error: error.message });
             }
-            if (error.message.includes('posterior') || error.message.includes('vacío')) {
+            if (error.message.includes('posterior') || error.message.includes('vacío') || error.message.includes('obligatorios')) {
                 return reply.status(400).send({ error: error.message });
             }
             return reply.status(500).send({ error: 'Error interno, reintente más tarde' });
@@ -46,7 +46,7 @@ export class DisciplineController {
             if (error.message.includes('No existe una sanción')) {
                 return reply.status(404).send({ error: error.message });
             }
-            if (error.message.includes('posterior') || error.message.includes('vacío')) {
+            if (error.message.includes('posterior') || error.message.includes('vacío') || error.message.includes('No hay datos')) {
                 return reply.status(400).send({ error: error.message });
             }
             return reply.status(500).send({ error: 'Error interno, reintente más tarde' });
