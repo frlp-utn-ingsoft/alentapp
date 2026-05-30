@@ -10,7 +10,7 @@ vi.mock('../infrastructure/PostgresEnrollmentRepository.js', () => {
             async findByMemberAndSport() { return null; }
             async create(data: any) { return { id: 'new', ...data }; }
             async update(id: string, data: any) { return { id, ...data }; }
-            async softDelete(id: string) { return; }
+            async delete(id: string) { return; }
         }
     };
 });
