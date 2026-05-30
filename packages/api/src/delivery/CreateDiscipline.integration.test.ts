@@ -3,8 +3,7 @@ import { FastifyInstance } from 'fastify';
 import { buildApp } from '../app.js';
 import { CreateDisciplineRequest } from '@alentapp/shared';
 
-// Mockeamos el repo de sanciones para que la API funcione sin tocar la DB real.
-// Así testeamos la integración del ciclo completo: Fastify -> Controller -> UseCase -> Validator
+// mockeo el repo de sanciones así no toco la DB real
 vi.mock('../infrastructure/PostgresDisciplineRepository.js', () => {
     return {
         PostgresDisciplineRepository: class {
@@ -17,8 +16,7 @@ vi.mock('../infrastructure/PostgresDisciplineRepository.js', () => {
     };
 });
 
-// Mockeamos el repo de socios: el socio 'member-1' existe, cualquier otro no.
-// Lo necesitamos porque el alta de sanción valida que el socio exista.
+// mockeo el repo de socios: 'member-1' existe, cualquier otro no (el alta valida que el socio exista)
 vi.mock('../infrastructure/PostgresMemberRepository.js', () => {
     return {
         PostgresMemberRepository: class {
@@ -37,7 +35,7 @@ describe('Discipline API Integration Tests - POST', () => {
 
     beforeAll(async () => {
         app = buildApp();
-        await app.ready(); // Esperamos a que carguen todos los plugins (CORS, etc.)
+        await app.ready(); // levanto la app una vez antes de los tests
     });
 
     afterAll(async () => {

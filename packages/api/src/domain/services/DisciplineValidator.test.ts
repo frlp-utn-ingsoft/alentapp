@@ -2,7 +2,7 @@ import { describe, it, expect } from 'vitest';
 import { DisciplineValidator } from './DisciplineValidator.js';
 
 describe('DisciplineValidator', () => {
-    // El validator no tiene dependencias (reglas puras), así que no hace falta mockear nada
+    // el validator no toca la DB, así que no mockeo nada
     const validator = new DisciplineValidator();
 
     describe('validateReason', () => {
