@@ -1,7 +1,7 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { EnrollmentController } from './EnrollmentController.js';
 
-describe('EnrollmentController - Create', () => {
+describe('EnrollmentController', () => {
     const mockCreateUseCase = { execute: vi.fn() };
     const mockGetUseCase = { execute: vi.fn() };
     const mockUpdateUseCase = { execute: vi.fn() };
@@ -20,7 +20,8 @@ describe('EnrollmentController - Create', () => {
     };
 
     const mockRequest = {
-        body: { member_id: 'member-1', sport_id: 'sport-1' }
+        params: { id: 'uuid-1' },
+        body: { member_id: 'member-1', sport_id: 'sport-1', is_active: false }
     };
 
     beforeEach(() => {
@@ -69,6 +70,67 @@ describe('EnrollmentController - Create', () => {
             mockCreateUseCase.execute.mockRejectedValueOnce(new Error('Prisma Error'));
             
             await controller.create(mockRequest as any, mockReply as any);
+            
+            expect(mockReply.status).toHaveBeenCalledWith(500);
+            expect(mockReply.send).toHaveBeenCalledWith({ error: 'Error interno, reintente más tarde' });
+        });
+    });
+
+    describe('update', () => {
+        it('debe devolver status 200 y los datos actualizados', async () => {
+            const mockEnrollment = { id: 'uuid-1', is_active: false };
+            mockUpdateUseCase.execute.mockResolvedValueOnce(mockEnrollment);
+            
+            await controller.update(mockRequest as any, mockReply as any);
+            
+            expect(mockUpdateUseCase.execute).toHaveBeenCalledWith('uuid-1', { member_id: 'member-1', sport_id: 'sport-1', is_active: false });
+            expect(mockReply.status).toHaveBeenCalledWith(200);
+            expect(mockReply.send).toHaveBeenCalledWith({ data: mockEnrollment });
+        });
+
+        it('debe devolver status 404 si la inscripción no existe', async () => {
+            mockUpdateUseCase.execute.mockRejectedValueOnce(new Error('No existe una inscripción con ese ID'));
+            
+            await controller.update(mockRequest as any, mockReply as any);
+            
+            expect(mockReply.status).toHaveBeenCalledWith(404);
+            expect(mockReply.send).toHaveBeenCalledWith({ error: 'No existe una inscripción con ese ID' });
+        });
+
+        it('debe devolver status 500 para error interno', async () => {
+            mockUpdateUseCase.execute.mockRejectedValueOnce(new Error('Database Error'));
+            
+            await controller.update(mockRequest as any, mockReply as any);
+            
+            expect(mockReply.status).toHaveBeenCalledWith(500);
+            expect(mockReply.send).toHaveBeenCalledWith({ error: 'Error interno, reintente más tarde' });
+        });
+    });
+
+    describe('delete', () => {
+        it('debe devolver status 204 si la inscripción se elimina correctamente', async () => {
+            mockDeleteUseCase.execute.mockResolvedValueOnce(undefined);
+            
+            await controller.delete(mockRequest as any, mockReply as any);
+            
+            expect(mockDeleteUseCase.execute).toHaveBeenCalledWith('uuid-1');
+            expect(mockReply.status).toHaveBeenCalledWith(204);
+            expect(mockReply.send).toHaveBeenCalledWith();
+        });
+
+        it('debe devolver status 404 si la inscripción no existe', async () => {
+            mockDeleteUseCase.execute.mockRejectedValueOnce(new Error('No existe una inscripción con ese ID'));
+            
+            await controller.delete(mockRequest as any, mockReply as any);
+            
+            expect(mockReply.status).toHaveBeenCalledWith(404);
+            expect(mockReply.send).toHaveBeenCalledWith({ error: 'No existe una inscripción con ese ID' });
+        });
+
+        it('debe devolver status 500 para error interno del servidor', async () => {
+            mockDeleteUseCase.execute.mockRejectedValueOnce(new Error('Database Connection Error'));
+            
+            await controller.delete(mockRequest as any, mockReply as any);
             
             expect(mockReply.status).toHaveBeenCalledWith(500);
             expect(mockReply.send).toHaveBeenCalledWith({ error: 'Error interno, reintente más tarde' });

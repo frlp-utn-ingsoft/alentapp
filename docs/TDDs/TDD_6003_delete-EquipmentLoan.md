@@ -1,4 +1,3 @@
-
 ---
 **id:** 6003
 **Autor:** Dieguez Matias
@@ -26,6 +25,7 @@ Permitir la cancelación o anulación de un préstamo de equipamiento en casos e
 - Como sistema, quiero mantener historial del préstamo aunque esté cancelado.
 - Como personal del club, quiero cancelar un préstamo para corregir errores operativos.
 - Como sistema, quiero impedir la cancelación de préstamos ya finalizados.
+- Como personal administrativo, querio que la fecha `due_Date` se carge automaticamente al realizar la operacion.
 
 ---
 
@@ -36,17 +36,17 @@ Permitir la cancelación o anulación de un préstamo de equipamiento en casos e
 ```ts
 interface EquipmentLoan {
     id: string;
-    userId: string;
     item_name: string;
     loan_Date: Date;
-    returnDate?: Date;
-    status: "LOANED" | "RETURNED" | "DAMAGED" | "CANCELLED" ;
+    due_Date?: Date;
+    status: "Prestado" | "Devuelto" | "Dañado" | "Cancelado" ;
+    member_id: String;
 }
 ```
 
 ### 2.2 Contrato de API (@alentapp/shared)
 
-- Endpoint: DELETE /api/v1/equipment-loans/:id
+- Endpoint: PATCH /api/v1/equipment-loans/:id/cancel
 
 ---
 
@@ -58,16 +58,17 @@ interface EquipmentLoan {
 export interface EquipmentLoanRepository {
   findById(id: string): Promise<EquipmentLoan | null>;
   update(loan: EquipmentLoan): Promise<EquipmentLoan>;
+  findAll(): Promise<EquipmentLoanDTO[]>;
 }
 ```
 
 ### 3.2 Logica de Caso de Uso
 
-1. Buscar prestamo por ID.
+1. Buscar prestamo.
 2. Validar existencia.
 3. Verificar estado:
-    - Si está RETURNED o DAMAGED -> no se cancela
-4. Marcar como CANCELLED.
+    - Si está Devuelto o Dañado -> no se cancela
+4. Marcar como Cancelado.
 5. Persistir cambios.
 6. Retornar confirmación.    
 
@@ -78,17 +79,18 @@ export interface EquipmentLoanRepository {
 | Escenario                              | Resultado Esperado                                                  | Código HTTP              |
 |----------------------------------------|---------------------------------------------------------------------|--------------------------|
 | Prestamo inexistente                   | Mensaje: "El prestamo no existe"                                    | 404 Not Found            |
-| Prestamo finalizado                    | Mensaje: "El préstamo ya fue finalizado y no puede cancelarse"      | 409 Conflict             |
+| Estado inválido                        | Mensaje: "Estado inválidos"                                         | 400 Bad Request          |
 | Error de conexión a base de datos      | Mensaje: "Error interno, reintente más tarde"                       | 500 Internal Server Error|
 | Error inesperado del servidor          | Mensaje: "Error interno, reintente más tarde"                       | 500 Internal Server Error|
+| Prestamo cancelado                     | Mensaje: "Prestamo cancelado correctamente"                         | 200 OK                   |
 
 ---
 
 ## 5. Observaciones
 
-- **Uso del estado CANCELLED:** Se incorpora para representar la anulación de un préstamo por motivos administrativos o errores de carga, diferenciándolo de una devolución real (RETURNED) o un préstamo dañado (DAMAGED).
-- **Consistencia de estados:** Un préstamo en estado RETURNED, DAMAGED o CANCELLED se considera cerrado, por lo que no puede ser modificado ni reutilizado dentro del flujo operativo.
-- **Regla de inmutabilidad parcial:** Solo los préstamos en estado LOANED pueden ser cancelados. Una vez que el préstamo entra en un estado final, su información se mantiene únicamente con fines de trazabilidad.
-- **Soft delete lógico:** La baja de un préstamo no implica eliminación física del registro, sino una actualización del estado a CANCELLED, garantizando la persistencia del historial completo del sistema.
+- **Uso del estado Cancelado:** Se incorpora para representar la anulación de un préstamo por motivos administrativos o errores de carga, diferenciándolo de una devolución real (Devuelto) o un préstamo dañado (Dañado).
+- **Consistencia de estados:** Un préstamo en estado Devuelto, Dañado o Cancelado se considera cerrado, por lo que no puede ser modificado ni reutilizado dentro del flujo operativo.
+- **Regla de inmutabilidad parcial:** Solo los préstamos en estado Prestado pueden ser cancelados. Una vez que el préstamo entra en un estado final, su información se mantiene únicamente con fines de trazabilidad.
+- **Soft delete lógico:** La baja de un préstamo no implica eliminación física del registro, sino una actualización del estado a Cancelado, garantizando la persistencia del historial completo del sistema.
 
 ---
