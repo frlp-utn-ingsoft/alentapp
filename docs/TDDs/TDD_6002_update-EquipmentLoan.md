@@ -26,11 +26,11 @@ Permitir la modificación de un préstamo de equipamiento ya registrado, princip
 ### 1.3 Criterios de Aceptacion
 
 - Como personal del club, quiero modificar un préstamo para actualizar su estado.
-- Como personal del club, quiero registrar la devolución de un préstamo para liberar el equipamiento.
 - Como sistema, quiero validar que el préstamo exista antes de modificarlo.
-- Como sistema, quiero permitir cambiar el estado del préstamo entre: LOANED → RETURNED / DAMAGED
+- Como sistema, quiero permitir cambiar el estado del préstamo entre: Prestado → Devuelt / Dañado
 - Como sistema, quiero impedir modificaciones sobre préstamos inexistentes.
-- Como sistema, quiero registrar automáticamente cambios relevantes (auditoría implícita).
+- Como personal administrativo, querio que la fecha `due_Date` se carge automaticamente al realizar la operacion.
+- Como personal del club, quiero guardar un registro de los prestamos devuelto o cuyo equipo fuera dañado.
 
 ---
 
@@ -41,11 +41,11 @@ Permitir la modificación de un préstamo de equipamiento ya registrado, princip
 ```ts
 interface EquipmentLoan {
     id: string;
-    userId: string;
     item_name: string;
     loan_Date: Date;
-    returnDate?: Date;
-    status: "LOANED" | "RETURNED" | "DAMAGED";
+    due_Date?: Date;
+    status: "Prestado" | "Devuelto" | "Dañado" | "Cancelado";
+    member_id: String;
 }
 ```
 
@@ -53,14 +53,14 @@ interface EquipmentLoan {
 
 Se definirán los tipos en el paquete compartido:
 
-- Endpoint: PATCH /api/v1/equipment-loans/:id
+- Endpoint: PATCH /api/v1/equipment-loans/:id/status
 
 - Request Body (UpdateEquipmentLoanRequest):
 
 ```ts
 {
-    status?: "RETURNED" | "DAMAGED";
-    returnDate?: Date;
+    status?: "Devuelto" | "Dañado" | "Cancelado";
+
 }
 ```
 
@@ -75,7 +75,8 @@ Se define el contrato que la capa de dominio requiere para interactuar con la pe
 ```ts
 export interface EquipmentLoanRepository {
   findById(id: string): Promise<EquipmentLoan | null>;
-  update(loan: EquipmentLoan): Promise<EquipmentLoan>;
+  updateStatus(loan: EquipmentLoan): Promise<EquipmentLoan>;
+  findAll(): Promise<EquipmentLoanDTO[]>;
 }
 ```
 
@@ -83,16 +84,15 @@ export interface EquipmentLoanRepository {
 
 Describir paso a paso qué hace el sistema al recibir una petición para modificar un préstamo de equipamiento:
 
-1. Validar loanId.
-2. Buscar préstamo.
-3. Si no existe → 404.
-4. Validar estado actual:
-    - Si ya está RETURNED o DAMAGED → no permitir cambios críticos.
-5. Aplicar cambios:
+1. Buscar préstamo.
+2. Si no existe → 404.
+3. Validar estado actual:
+    - Si ya está Prestado o Dañado → no permitir cambios críticos.
+4. Aplicar cambios:
     - Actualizar status.
-    - Si pasa a RETURNED o DAMAGED → setear returnDate.
-6. Persistir cambios.
-7. Retornar préstamo actualizado.
+    - Si pasa a Prestado o Dañado → setear due_Date.
+5. Persistir cambios.
+6. Retornar préstamo actualizado.
 
 ---
 
@@ -101,16 +101,16 @@ Describir paso a paso qué hace el sistema al recibir una petición para modific
 | Escenario                              | Resultado Esperado                                                  | Código HTTP              |
 |----------------------------------------|---------------------------------------------------------------------|--------------------------|
 | Prestamo inexistente                   | Mensaje: "Prestamo no encontrado"                                   | 404 Not Found            |
-| Prestamo cerrado                       | Mensaje: "El préstamo ya fue cerrado y no puede modificarse"        | 409 Conflict             |
 | Estado inválido                        | Mensaje: "Estado inválidos"                                         | 400 Bad Request          |
 | Error de conexión a base de datos      | Mensaje: "Error interno, reintente más tarde"                       | 500 Internal Server Error|
 | Error inesperado del servidor          | Mensaje: "Error interno, reintente más tarde"                       | 500 Internal Server Error|
+| Prestamo cancelado                     | Mensaje: "Prestamo modificado correctamente"                        | 200 OK                   |
 
 ---
 
 ## 5. Observaciones
 
-- **Uso de estado CANCELLED:** Se recomienda diferenciar cancelación de devolución real para evitar confusión entre errores administrativos y uso efectivo del equipamiento.
-- **Consistencia de estados:** Un préstamo en estado RETURNED o DAMAGED se considera cerrado, por lo que no permite modificaciones posteriores.
+- **Uso de estado Cancelado:** Se recomienda diferenciar cancelación de devolución real para evitar confusión entre errores administrativos y uso efectivo del equipamiento.
+- **Consistencia de estados:** Un préstamo en estado Prestado o Dañado se considera cerrado, por lo que no permite modificaciones posteriores.
 
 ---
