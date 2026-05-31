@@ -42,23 +42,10 @@ test.describe('Enrollments Full-Stack E2E - Update', () => {
 
     const row = page.locator('tr').filter({ hasText: 'Socio Para Update' });
     
-    // Clic en Editar
-    await row.getByRole('button', { name: /Editar/i }).first().click();
+    // Clic en Desactivar inscripción
+    await row.getByRole('button', { name: 'Desactivar inscripción' }).click();
     
-    await expect(page.getByText('Editar Inscripción')).toBeVisible();
-
-    // Cambiar estado a inactivo (depende de cómo se implemente en el frontend: un switch, un checkbox, etc.)
-    // Asumimos un checkbox que se llama "Inscripción Activa" o similar
-    const activeCheckbox = page.getByLabel(/Activa/i);
-    if (await activeCheckbox.isChecked()) {
-        await activeCheckbox.uncheck();
-    }
-
-    // Guardar
-    await page.getByRole('button', { name: 'Guardar Cambios' }).click();
-    await expect(page.getByRole('button', { name: 'Guardar Cambios' })).toBeHidden();
-
-    // Verificar cambio en la tabla, el estado debería decir "Inactivo"
-    await expect(row.getByText('Inactivo')).toBeVisible({ timeout: 10000 }); 
+    // Verificar cambio en la tabla, el estado debería decir "Inactiva"
+    await expect(row.getByText('Inactiva')).toBeVisible({ timeout: 10000 }); 
   });
 });

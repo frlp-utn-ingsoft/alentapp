@@ -1,4 +1,5 @@
 import { test, expect } from '@playwright/test';
+import pg from 'pg';
 
 /**
  * Tests E2E Full-Stack para la vista de Miembros.
@@ -12,6 +13,12 @@ import { test, expect } from '@playwright/test';
  */
 
 test.describe('Members Full-Stack E2E', () => {
+  test.beforeAll(async () => {
+    const client = new pg.Client({ connectionString: 'postgresql://admin:password123@localhost:5433/alentapp_test_db' });
+    await client.connect();
+    await client.query('TRUNCATE TABLE "members" CASCADE');
+    await client.end();
+  });
 
   test('debe mostrar el estado vacío cuando no hay miembros en la DB', async ({ page }) => {
     await page.goto('/members');
