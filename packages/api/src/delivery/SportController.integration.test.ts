@@ -16,7 +16,7 @@ vi.mock('../infrastructure/PostgresSportRepository.js', () => {
     };
 });
 
-describe('Sport API Integration Tests - Create', () => {
+describe('Sport API Integration Tests', () => {
     let app: FastifyInstance;
 
     beforeAll(async () => {
@@ -82,6 +82,29 @@ describe('Sport API Integration Tests - Create', () => {
             expect(response.statusCode).toBe(400);
             const body = JSON.parse(response.payload);
             expect(body.error).toBe('El cupo máximo debe ser mayor a cero');
+        });
+    });
+
+    describe('DELETE /api/v1/sports/:id', () => {
+        it('debe retornar 204 y eliminar el deporte correctamente', async () => {
+            const response = await app.inject({
+                method: 'DELETE',
+                url: '/api/v1/sports/1' // ID existente en el mock
+            });
+
+            expect(response.statusCode).toBe(204);
+            expect(response.payload).toBe('');
+        });
+
+        it('debe retornar 404 si el deporte a eliminar no existe', async () => {
+            const response = await app.inject({
+                method: 'DELETE',
+                url: '/api/v1/sports/999' // No existe
+            });
+
+            expect(response.statusCode).toBe(404);
+            const body = JSON.parse(response.payload);
+            expect(body.error).toBe('No existe un deporte con ese ID');
         });
     });
 });
