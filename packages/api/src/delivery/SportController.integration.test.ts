@@ -81,7 +81,7 @@ describe('Sport API Integration Tests - Create', () => {
 
             expect(response.statusCode).toBe(400);
             const body = JSON.parse(response.payload);
-            expect(body.error).toBe('La capacidad máxima debe ser mayor a cero');
+            expect(body.error).toBe('El cupo máximo debe ser mayor a cero');
         });
     });
 });

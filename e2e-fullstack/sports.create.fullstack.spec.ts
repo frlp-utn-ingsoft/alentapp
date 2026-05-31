@@ -15,7 +15,7 @@ test.describe('Sports Full-Stack E2E - Create', () => {
 
     // Llenar formulario con datos reales
     await page.getByLabel(/Nombre/i).fill('Fútbol Sala');
-    await page.getByLabel(/Capacidad Máxima/i).fill('10');
+    await page.getByLabel(/Cupo Máximo/i).fill('10');
     await page.getByLabel(/Precio Adicional/i).fill('2000');
     
     // Guardar
