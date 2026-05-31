@@ -27,11 +27,10 @@ test.describe('Sports Full-Stack E2E - Update', () => {
     
     await expect(page.getByText('Editar Deporte')).toBeVisible();
 
-    // Cambiar capacidad
-    await page.getByLabel(/Capacidad Máxima/i).fill('20');
-    // Cambiar precio
+    // Modificar datos (ej: cambiar capacidad y precio)
+    await page.getByLabel(/Cupo Máximo/i).fill('20');
     await page.getByLabel(/Precio Adicional/i).fill('3000');
-
+    
     // Guardar
     await page.getByRole('button', { name: 'Guardar Cambios' }).click();
     await expect(page.getByRole('button', { name: 'Guardar Cambios' })).toBeHidden();
