@@ -1,14 +1,14 @@
 import { describe, it, expect, beforeAll, afterAll, vi } from 'vitest';
 import { FastifyInstance } from 'fastify';
 import { buildApp } from '../app.js';
-import { UpdateSportRequest } from '@alentapp/shared';
+import { CreateSportRequest, UpdateSportRequest } from '@alentapp/shared';
 
 vi.mock('../infrastructure/PostgresSportRepository.js', () => {
     return {
         PostgresSportRepository: class {
             async findAll() { return [{ id: '1', name: 'Fútbol Existente' }]; }
             async findActiveById(id: string) { return id === '1' ? { id: '1', name: 'Fútbol Existente', max_capacity: 22 } : null; }
-            async findActiveByName(name: string) { return null; }
+            async findActiveByName(name: string) { return name === 'Tenis' ? { id: '2', name: 'Tenis' } : null; }
             async create(data: any) { return { id: '3', ...data }; }
             async update(id: string, data: any) { return { id, name: 'Fútbol Existente', ...data }; }
             async softDelete(id: string) { return; }
@@ -16,7 +16,7 @@ vi.mock('../infrastructure/PostgresSportRepository.js', () => {
     };
 });
 
-describe('Sport API Integration Tests - Update', () => {
+describe('Sport API Integration Tests', () => {
     let app: FastifyInstance;
 
     beforeAll(async () => {
@@ -26,6 +26,63 @@ describe('Sport API Integration Tests - Update', () => {
 
     afterAll(async () => {
         await app.close();
+    });
+
+    describe('POST /api/v1/sports', () => {
+        it('debe retornar 201 y crear el deporte', async () => {
+            const payload: CreateSportRequest = {
+                name: 'Basket',
+                description: 'Cancha techada',
+                max_capacity: 10,
+                additional_price: 500,
+                requires_medical_certificate: true
+            };
+
+            const response = await app.inject({
+                method: 'POST',
+                url: '/api/v1/sports',
+                payload
+            });
+
+            expect(response.statusCode).toBe(201);
+            const body = JSON.parse(response.payload);
+            expect(body.data.name).toBe('Basket');
+            expect(body.data.id).toBeDefined();
+        });
+
+        it('debe retornar 409 si el nombre del deporte ya existe', async () => {
+            const payload: CreateSportRequest = {
+                name: 'Tenis', // Nombre mockeado como existente
+                max_capacity: 4
+            };
+
+            const response = await app.inject({
+                method: 'POST',
+                url: '/api/v1/sports',
+                payload
+            });
+
+            expect(response.statusCode).toBe(409);
+            const body = JSON.parse(response.payload);
+            expect(body.error).toBe('Ya existe un deporte con ese nombre');
+        });
+
+        it('debe retornar 400 si la capacidad es menor o igual a cero', async () => {
+            const payload: CreateSportRequest = {
+                name: 'Voley',
+                max_capacity: 0
+            };
+
+            const response = await app.inject({
+                method: 'POST',
+                url: '/api/v1/sports',
+                payload
+            });
+
+            expect(response.statusCode).toBe(400);
+            const body = JSON.parse(response.payload);
+            expect(body.error).toBe('El cupo máximo debe ser mayor a cero');
+        });
     });
 
     describe('PUT /api/v1/sports/:id', () => {
