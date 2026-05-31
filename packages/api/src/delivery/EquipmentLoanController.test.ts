@@ -30,6 +30,29 @@ describe('EquipmentLoanController', () => {
         vi.clearAllMocks();
     });
 
+    describe('getAll', () => {
+        it('debe retornar status 200 y el listado de préstamos si la consulta es exitosa', async () => {
+            const mockLoans = [
+                { id: '1', item_name: 'Pelota', member_id: 'member-123', status: 'Prestado' }
+            ];
+            mockGetUseCase.execute.mockResolvedValueOnce(mockLoans);
+
+            await controller.getAll(mockRequest as any, mockReply as any);
+
+            expect(mockReply.status).toHaveBeenCalledWith(200);
+            expect(mockReply.send).toHaveBeenCalledWith({ data: mockLoans });
+        });
+
+        it('debe retornar status 500 si falla el caso de uso', async () => {
+            mockGetUseCase.execute.mockRejectedValueOnce(new Error('Database error'));
+
+            await controller.getAll(mockRequest as any, mockReply as any);
+
+            expect(mockReply.status).toHaveBeenCalledWith(500);
+            expect(mockReply.send).toHaveBeenCalledWith({ error: 'Database error' });
+        });
+    });
+
     describe('create', () => {
         it('debe retornar status 201 y el préstamo creado si es exitoso', async () => {
             const mockLoan = { id: 'new-id', item_name: 'Pelota', member_id: 'member-123', status: 'Prestado' };
