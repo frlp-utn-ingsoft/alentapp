@@ -24,6 +24,12 @@ enum MemberStatus {
     Suspendido
 }
 
+enum PaymentStatus {
+    Pending
+    Paid
+    Canceled
+}
+
 model Member {
     id         String         @id @default(uuid())
     dni        String         @unique
@@ -34,7 +40,10 @@ model Member {
     status     MemberStatus   @default(Activo)
     created_at DateTime       @default(now())
 
-    enrollments Enrollment[]
+    enrollments  Enrollment[]
+    payments     Payment[]
+    disciplines  Discipline[]
+    equipment_loans EquipmentLoan[]
 
     @@map("members") // Para que en la DB la tabla se llame 'members' en minúscula
 }
@@ -66,3 +75,53 @@ model Enrollment {
     @@unique([member_id, sport_id])
     @@map("enrollments")
 }
+
+model Discipline {
+    id                  String    @id @default(uuid())
+    reason              String
+    start_date          DateTime  @db.Date
+    end_date            DateTime  @db.Date
+    is_total_suspension Boolean   @default(false)
+    deleted_at          DateTime?
+    member_id           String
+    member              Member    @relation(fields: [member_id], references: [id])
+
+    @@map("disciplines")
+}
+
+model Payment {
+    id           String        @id @default(uuid())
+    amount       Float
+    month        Int
+    year         Int
+    status       PaymentStatus @default(Pending)
+    due_date     DateTime      @db.Date
+    payment_date DateTime?
+    member_id    String
+
+    member Member @relation(fields: [member_id], references: [id])
+
+    @@map("payments")
+}
+
+enum EquipmentLoanStatus {
+    Prestado
+    Devuelto
+    Dañado
+    Cancelado
+}
+
+model EquipmentLoan {
+    id         String              @id @default(uuid())
+    item_name  String
+    status     EquipmentLoanStatus @default(Prestado)
+    loan_date  DateTime            @default(now())
+    due_date DateTime?
+    member_id  String
+
+    member Member @relation(fields: [member_id], references: [id])
+
+    @@map("equipment_loans")
+}
+
+
