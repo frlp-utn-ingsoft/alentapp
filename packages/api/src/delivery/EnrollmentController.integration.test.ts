@@ -102,7 +102,7 @@ describe('Enrollment API Integration Tests - Create', () => {
 
             expect(response.statusCode).toBe(409);
             const body = JSON.parse(response.payload);
-            expect(body.error).toBe('Se alcanzó el cupo máximo para este deporte');
+            expect(body.error).toBe('El deporte "Lleno" ya alcanzó su cupo máximo de 10 inscriptos');
         });
 
         it('debe retornar 404 si el miembro no existe', async () => {
@@ -119,7 +119,7 @@ describe('Enrollment API Integration Tests - Create', () => {
 
             expect(response.statusCode).toBe(404);
             const body = JSON.parse(response.payload);
-            expect(body.error).toBe('No existe un miembro con ese ID');
+            expect(body.error).toBe('No existe un socio con ese ID');
         });
     });
 });
