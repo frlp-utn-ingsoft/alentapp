@@ -122,4 +122,15 @@ describe('Enrollment API Integration Tests - Create', () => {
             expect(body.error).toBe('No existe un socio con ese ID');
         });
     });
+
+    describe('DELETE /api/v1/enrollments/:id', () => {
+        it('debe devolver status 204 y eliminar la inscripción correctamente', async () => {
+            const response = await app.inject({
+                method: 'DELETE',
+                url: '/api/v1/enrollments/1'
+            });
+            expect(response.statusCode).toBe(204);
+            expect(response.payload).toBe('');
+        });
+    });
 });
