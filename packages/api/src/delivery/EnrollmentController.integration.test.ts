@@ -7,7 +7,10 @@ vi.mock('../infrastructure/PostgresEnrollmentRepository.js', () => {
     return {
         PostgresEnrollmentRepository: class {
             async findAll() { return []; }
-            async findById(id: string) { return null; }
+            async findById(id: string) { 
+                if (id === '1') return { id: '1', member_id: 'member-1', sport_id: 'sport-1', is_active: true };
+                return null; 
+            }
             async findByMemberAndSport(memberId: string, sportId: string) { 
                 if (memberId === 'member-1' && sportId === 'sport-1') return { id: 'enroll-1', member_id: memberId, sport_id: sportId };
                 return null;
@@ -18,6 +21,7 @@ vi.mock('../infrastructure/PostgresEnrollmentRepository.js', () => {
             }
             async create(data: any) { return { id: 'new-enrollment', ...data }; }
             async update(id: string, data: any) { return { id, ...data }; }
+            async delete(id: string) { return; }
             async softDelete(id: string) { return; }
         }
     };
@@ -120,6 +124,30 @@ describe('Enrollment API Integration Tests - Create', () => {
             expect(response.statusCode).toBe(404);
             const body = JSON.parse(response.payload);
             expect(body.error).toBe('No existe un socio con ese ID');
+        });
+    });
+
+    describe('PUT /api/v1/enrollments/:id', () => {
+        it('debe devolver status 200 y actualizar la inscripción', async () => {
+            const response = await app.inject({
+                method: 'PUT',
+                url: '/api/v1/enrollments/1',
+                payload: {
+                    is_active: false
+                }
+            });
+            expect(response.statusCode).toBe(200);
+        });
+    });
+
+    describe('DELETE /api/v1/enrollments/:id', () => {
+        it('debe devolver status 204 y eliminar la inscripción correctamente', async () => {
+            const response = await app.inject({
+                method: 'DELETE',
+                url: '/api/v1/enrollments/1'
+            });
+            expect(response.statusCode).toBe(204);
+            expect(response.payload).toBe('');
         });
     });
 });
