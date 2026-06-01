@@ -1,7 +1,7 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { PaymentController } from './PaymentController.js';
 
-describe('PaymentController', () => {
+describe('PaymentController - GET (getAll)', () => {
     // 1. MOCKS DE CASOS DE USO:
     // Se crean stubs para cada uno de los casos de uso inyectados en el controlador.
     const mockCreateUseCase = { execute: vi.fn() };
@@ -55,6 +55,7 @@ describe('PaymentController', () => {
         });
     });
 
+describe('PaymentController', () => {
     describe('create', () => {
         const mockRequest = {
             body: {
