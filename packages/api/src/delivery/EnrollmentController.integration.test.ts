@@ -123,6 +123,19 @@ describe('Enrollment API Integration Tests - Create', () => {
         });
     });
 
+    describe('PUT /api/v1/enrollments/:id', () => {
+        it('debe devolver status 200 y actualizar la inscripción', async () => {
+            const response = await app.inject({
+                method: 'PUT',
+                url: '/api/v1/enrollments/1',
+                payload: {
+                    is_active: false
+                }
+            });
+            expect(response.statusCode).toBe(200);
+        });
+    });
+
     describe('DELETE /api/v1/enrollments/:id', () => {
         it('debe devolver status 204 y eliminar la inscripción correctamente', async () => {
             const response = await app.inject({
