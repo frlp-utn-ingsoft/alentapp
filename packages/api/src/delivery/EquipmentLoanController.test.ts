@@ -1,230 +1,168 @@
-import { describe, it, expect, beforeAll, afterAll, vi } from 'vitest';
-import { FastifyInstance } from 'fastify';
-import { buildApp } from '../app.js';
-import { CreateEquipmentLoanRequest, UpdateEquipmentLoanRequest } from '@alentapp/shared';
+import { describe, it, expect, vi, beforeEach } from 'vitest';
+import { EquipmentLoanController } from './EquipmentLoanController.js';
 
-// Mockeamos los repositorios para que el flujo completo de Fastify funcione sin la DB real.
-vi.mock('../infrastructure/PostgresMemberRepository.js', () => {
-    return {
-        PostgresMemberRepository: class {
-            async findById(id: string) {
-                if (id === 'pleno-id') {
-                    return { id: 'pleno-id', name: 'Socio Pleno', category: 'Pleno', status: 'Activo' };
-                }
-                if (id === 'cadete-id') {
-                    return { id: 'cadete-id', name: 'Socio Cadete', category: 'Cadete', status: 'Activo' };
-                }
-                if (id === 'adherente-id') {
-                    return { id: 'adherente-id', name: 'Socio Adherente', category: 'Adherente', status: 'Activo' };
-                }
-                return null;
-            }
-        }
+describe('EquipmentLoanController', () => {
+    // 1. Mocks de los Casos de Uso
+    const mockCreateUseCase = { execute: vi.fn() };
+    const mockGetUseCase = { execute: vi.fn() };
+    const mockUpdateUseCase = { execute: vi.fn() };
+    const mockCancelUseCase = { execute: vi.fn() };
+
+    const controller = new EquipmentLoanController(
+        mockCreateUseCase as any,
+        mockGetUseCase as any,
+        mockUpdateUseCase as any,
+        mockCancelUseCase as any
+    );
+
+    // 2. Mocks de Fastify Request y Reply
+    const mockReply = {
+        status: vi.fn().mockReturnThis(),
+        send: vi.fn()
     };
-});
 
-vi.mock('../infrastructure/PostgresEquipmentLoanRepository.js', () => {
-    return {
-        PostgresEquipmentLoanRepository: class {
-            async save(data: any) {
-                return {
-                    id: 'new-loan-id',
-                    item_name: data.item_name,
-                    member_id: data.member_id,
-                    status: 'Prestado',
-                    loan_date: '2026-05-29T12:00:00.000Z',
-                    due_date: null
-                };
-            }
-            async findById(id: string) {
-                if (id === 'active-loan-id') {
-                    return {
-                        id: 'active-loan-id',
-                        item_name: 'Pelota',
-                        member_id: 'pleno-id',
-                        status: 'Prestado',
-                        loan_date: '2026-05-29T12:00:00.000Z',
-                        due_date: null
-                    };
-                }
-                if (id === 'cancelled-loan-id') {
-                    return {
-                        id: 'cancelled-loan-id',
-                        item_name: 'Pelota',
-                        member_id: 'pleno-id',
-                        status: 'Cancelado',
-                        loan_date: '2026-05-29T12:00:00.000Z',
-                        due_date: '2026-05-29T13:00:00.000Z'
-                    };
-                }
-                if (id === 'returned-loan-id') {
-                    return {
-                        id: 'returned-loan-id',
-                        item_name: 'Pelota',
-                        member_id: 'pleno-id',
-                        status: 'Devuelto',
-                        loan_date: '2026-05-29T12:00:00.000Z',
-                        due_date: '2026-05-29T14:00:00.000Z'
-                    };
-                }
-                return null;
-            }
-            async updateStatus(id: string, status: string, dueDate?: string) {
-                return {
-                    id,
-                    item_name: 'Pelota',
-                    member_id: 'pleno-id',
-                    status,
-                    loan_date: '2026-05-29T12:00:00.000Z',
-                    due_date: dueDate || null
-                };
-            }
-        }
+    const mockRequest = {
+        body: { member_id: 'member-123', item_name: 'Pelota' },
+        params: { id: 'loan-123' }
     };
-});
 
-describe('EquipmentLoan API Integration Tests', () => {
-    let app: FastifyInstance;
-
-    beforeAll(async () => {
-        app = buildApp();
-        await app.ready();
+    beforeEach(() => {
+        vi.clearAllMocks();
     });
 
-    afterAll(async () => {
-        await app.close();
-    });
+    describe('getAll', () => {
+        it('debe retornar status 200 y el listado de préstamos si la consulta es exitosa', async () => {
+            const mockLoans = [
+                { id: '1', item_name: 'Pelota', member_id: 'member-123', status: 'Prestado' }
+            ];
+            mockGetUseCase.execute.mockResolvedValueOnce(mockLoans);
 
-    describe('POST /api/v1/equipment-loans', () => {
-        it('debe registrar un préstamo de equipo de forma exitosa y retornar 201', async () => {
-            const payload: CreateEquipmentLoanRequest = {
-                member_id: 'pleno-id',
-                item_name: 'Pelota de fútbol'
-            };
+            await controller.getAll(mockRequest as any, mockReply as any);
 
-            const response = await app.inject({
-                method: 'POST',
-                url: '/api/v1/equipment-loans',
-                payload
-            });
-
-            expect(response.statusCode).toBe(201);
-            const body = JSON.parse(response.payload);
-            expect(body.data.id).toBe('new-loan-id');
-            expect(body.data.item_name).toBe('Pelota de fútbol');
-            expect(body.data.status).toBe('Prestado');
+            expect(mockReply.status).toHaveBeenCalledWith(200);
+            expect(mockReply.send).toHaveBeenCalledWith({ data: mockLoans });
         });
 
-        it('debe retornar 403 si el socio es de tipo Cadete', async () => {
-            const payload: CreateEquipmentLoanRequest = {
-                member_id: 'cadete-id',
-                item_name: 'Raqueta de tenis'
-            };
+        it('debe retornar status 500 si falla el caso de uso', async () => {
+            mockGetUseCase.execute.mockRejectedValueOnce(new Error('Database error'));
 
-            const response = await app.inject({
-                method: 'POST',
-                url: '/api/v1/equipment-loans',
-                payload
-            });
+            await controller.getAll(mockRequest as any, mockReply as any);
 
-            expect(response.statusCode).toBe(403);
-            const body = JSON.parse(response.payload);
-            expect(body.error).toBe('Los socios Cadete tienen prohibido solicitar material');
-        });
-
-        it('debe retornar 404 si el socio no existe', async () => {
-            const payload: CreateEquipmentLoanRequest = {
-                member_id: 'non-existent-id',
-                item_name: 'Pelota de fútbol'
-            };
-
-            const response = await app.inject({
-                method: 'POST',
-                url: '/api/v1/equipment-loans',
-                payload
-            });
-
-            expect(response.statusCode).toBe(404);
-            const body = JSON.parse(response.payload);
-            expect(body.error).toBe('No existe un socio con ese ID');
-        });
-
-        it('debe retornar 403 si el socio no es de tipo Pleno o Honorario', async () => {
-            const payload: CreateEquipmentLoanRequest = {
-                member_id: 'adherente-id',
-                item_name: 'Pelota de fútbol'
-            };
-
-            const response = await app.inject({
-                method: 'POST',
-                url: '/api/v1/equipment-loans',
-                payload
-            });
-
-            expect(response.statusCode).toBe(403);
-            const body = JSON.parse(response.payload);
-            expect(body.error).toBe('Solo los socios Pleno o Honorario pueden solicitar préstamos');
+            expect(mockReply.status).toHaveBeenCalledWith(500);
+            expect(mockReply.send).toHaveBeenCalledWith({ error: 'Database error' });
         });
     });
 
-    describe('PATCH /api/v1/equipment-loans/:id/status', () => {
-        it('debe actualizar el estado de un préstamo existente de forma exitosa y retornar 200', async () => {
-            const payload: UpdateEquipmentLoanRequest = {
-                status: 'Devuelto'
-            };
+    describe('create', () => {
+        it('debe retornar status 201 y el préstamo creado si es exitoso', async () => {
+            const mockLoan = { id: 'new-id', item_name: 'Pelota', member_id: 'member-123', status: 'Prestado' };
+            mockCreateUseCase.execute.mockResolvedValueOnce(mockLoan);
 
-            const response = await app.inject({
-                method: 'PATCH',
-                url: '/api/v1/equipment-loans/active-loan-id/status',
-                payload
-            });
+            await controller.create(mockRequest as any, mockReply as any);
 
-            expect(response.statusCode).toBe(200);
-            const body = JSON.parse(response.payload);
-            expect(body.data.id).toBe('active-loan-id');
-            expect(body.data.status).toBe('Devuelto');
-            expect(body.data.due_date).not.toBeNull();
+            expect(mockReply.status).toHaveBeenCalledWith(201);
+            expect(mockReply.send).toHaveBeenCalledWith({ data: mockLoan });
         });
 
-        it('debe retornar 400 si el préstamo ya se encuentra cerrado y no puede modificarse', async () => {
-            const payload: UpdateEquipmentLoanRequest = {
-                status: 'Dañado'
-            };
+        it('debe retornar status 404 si el socio no existe', async () => {
+            mockCreateUseCase.execute.mockRejectedValueOnce(new Error('No existe un socio con ese ID'));
 
-            const response = await app.inject({
-                method: 'PATCH',
-                url: '/api/v1/equipment-loans/returned-loan-id/status',
-                payload
-            });
+            await controller.create(mockRequest as any, mockReply as any);
 
-            expect(response.statusCode).toBe(400);
-            const body = JSON.parse(response.payload);
-            expect(body.error).toBe('El préstamo ya está cerrado y no puede modificarse');
+            expect(mockReply.status).toHaveBeenCalledWith(404);
+            expect(mockReply.send).toHaveBeenCalledWith({ error: 'No existe un socio con ese ID' });
+        });
+
+        it('debe retornar status 403 si el socio tiene prohibido solicitar material', async () => {
+            mockCreateUseCase.execute.mockRejectedValueOnce(new Error('Los socios Cadete tienen prohibido solicitar material'));
+
+            await controller.create(mockRequest as any, mockReply as any);
+
+            expect(mockReply.status).toHaveBeenCalledWith(403);
+            expect(mockReply.send).toHaveBeenCalledWith({ error: 'Los socios Cadete tienen prohibido solicitar material' });
+        });
+
+        it('debe retornar status 400 si falta un campo requerido', async () => {
+            mockCreateUseCase.execute.mockRejectedValueOnce(new Error('El nombre del ítem es requerido'));
+
+            await controller.create(mockRequest as any, mockReply as any);
+
+            expect(mockReply.status).toHaveBeenCalledWith(400);
+            expect(mockReply.send).toHaveBeenCalledWith({ error: 'El nombre del ítem es requerido' });
+        });
+
+        it('debe retornar status 500 ante cualquier otro error interno', async () => {
+            mockCreateUseCase.execute.mockRejectedValueOnce(new Error('Algún error imprevisto'));
+
+            await controller.create(mockRequest as any, mockReply as any);
+
+            expect(mockReply.status).toHaveBeenCalledWith(500);
+            expect(mockReply.send).toHaveBeenCalledWith({ error: 'Error interno, reintente más tarde' });
         });
     });
 
-    describe('PATCH /api/v1/equipment-loans/:id/cancel', () => {
-        it('debe cancelar un préstamo existente de forma exitosa y retornar 200', async () => {
-            const response = await app.inject({
-                method: 'PATCH',
-                url: '/api/v1/equipment-loans/active-loan-id/cancel'
-            });
+    describe('updateStatus', () => {
+        it('debe retornar status 200 y el préstamo modificado si es exitoso', async () => {
+            const mockLoan = { id: 'loan-123', item_name: 'Pelota', member_id: 'member-123', status: 'Devuelto' };
+            mockUpdateUseCase.execute.mockResolvedValueOnce(mockLoan);
 
-            expect(response.statusCode).toBe(200);
-            const body = JSON.parse(response.payload);
-            expect(body.data.id).toBe('active-loan-id');
-            expect(body.data.status).toBe('Cancelado');
+            const mockUpdateReq = {
+                params: { id: 'loan-123' },
+                body: { status: 'Devuelto' }
+            };
+
+            await controller.updateStatus(mockUpdateReq as any, mockReply as any);
+
+            expect(mockReply.status).toHaveBeenCalledWith(200);
+            expect(mockReply.send).toHaveBeenCalledWith({ data: mockLoan });
         });
 
-        it('debe retornar 400 si el préstamo ya se encuentra cancelado', async () => {
-            const response = await app.inject({
-                method: 'PATCH',
-                url: '/api/v1/equipment-loans/cancelled-loan-id/cancel'
-            });
+        it('debe retornar status 404 si el préstamo no existe', async () => {
+            mockUpdateUseCase.execute.mockRejectedValueOnce(new Error('No existe un préstamo con ese ID'));
 
-            expect(response.statusCode).toBe(400);
-            const body = JSON.parse(response.payload);
-            expect(body.error).toBe('El préstamo ya se encuentra cancelado');
+            await controller.updateStatus(mockRequest as any, mockReply as any);
+
+            expect(mockReply.status).toHaveBeenCalledWith(404);
+            expect(mockReply.send).toHaveBeenCalledWith({ error: 'No existe un préstamo con ese ID' });
+        });
+
+        it('debe retornar status 400 ante otros errores de validación', async () => {
+            mockUpdateUseCase.execute.mockRejectedValueOnce(new Error('El préstamo ya está cerrado y no puede modificarse'));
+
+            await controller.updateStatus(mockRequest as any, mockReply as any);
+
+            expect(mockReply.status).toHaveBeenCalledWith(400);
+            expect(mockReply.send).toHaveBeenCalledWith({ error: 'El préstamo ya está cerrado y no puede modificarse' });
+        });
+    });
+
+    describe('cancel', () => {
+        it('debe retornar status 200 y el préstamo cancelado si es exitoso', async () => {
+            const mockLoan = { id: 'loan-123', item_name: 'Pelota', member_id: 'member-123', status: 'Cancelado' };
+            mockCancelUseCase.execute.mockResolvedValueOnce(mockLoan);
+
+            await controller.cancel(mockRequest as any, mockReply as any);
+
+            expect(mockReply.status).toHaveBeenCalledWith(200);
+            expect(mockReply.send).toHaveBeenCalledWith({ data: mockLoan });
+        });
+
+        it('debe retornar status 404 si el préstamo no existe', async () => {
+            mockCancelUseCase.execute.mockRejectedValueOnce(new Error('No existe un préstamo con ese ID'));
+
+            await controller.cancel(mockRequest as any, mockReply as any);
+
+            expect(mockReply.status).toHaveBeenCalledWith(404);
+            expect(mockReply.send).toHaveBeenCalledWith({ error: 'No existe un préstamo con ese ID' });
+        });
+
+        it('debe retornar status 400 si no se puede cancelar', async () => {
+            mockCancelUseCase.execute.mockRejectedValueOnce(new Error('No se puede cancelar un préstamo que ya fue devuelto o está dañado'));
+
+            await controller.cancel(mockRequest as any, mockReply as any);
+
+            expect(mockReply.status).toHaveBeenCalledWith(400);
+            expect(mockReply.send).toHaveBeenCalledWith({ error: 'No se puede cancelar un préstamo que ya fue devuelto o está dañado' });
         });
     });
 });
