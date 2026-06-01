@@ -29,8 +29,12 @@ describe('HomeView', () => {
         expect(screen.getByText(/Administra el padrón de socios/i)).toBeInTheDocument();
     });
 
-    it('debe mostrar el placeholder de "Próximamente"', () => {
+    it('debe contener la tarjeta de la sección "Pagos"', () => {
         renderWithProviders(<HomeView />);
-        expect(screen.getByText('Próximamente nuevas secciones')).toBeInTheDocument();
+        
+        // Verifica que la SectionCard de "Pagos" esté presente
+        expect(screen.getByText('Pagos')).toBeInTheDocument();
+        expect(screen.getByText(/Registra pagos mensuales/i)).toBeInTheDocument();
     });
 });
+
