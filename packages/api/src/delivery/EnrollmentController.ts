@@ -30,6 +30,9 @@ export class EnrollmentController {
             const enrollment = await this.createEnrollmentUseCase.execute(request.body);
             return reply.status(201).send({ data: enrollment });
         } catch (error: any) {
+            if (error.message.includes('Faltan campos obligatorios')) {
+                return reply.status(400).send({ error: error.message });
+            }
             if (error.message.includes('ya está inscripto')) {
                 return reply.status(409).send({ error: error.message });
             }
