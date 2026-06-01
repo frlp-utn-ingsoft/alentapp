@@ -7,7 +7,10 @@ vi.mock('../infrastructure/PostgresEnrollmentRepository.js', () => {
     return {
         PostgresEnrollmentRepository: class {
             async findAll() { return []; }
-            async findById(id: string) { return null; }
+            async findById(id: string) { 
+                if (id === '1') return { id: '1', member_id: 'member-1', sport_id: 'sport-1', is_active: true };
+                return null; 
+            }
             async findByMemberAndSport(memberId: string, sportId: string) { 
                 if (memberId === 'member-1' && sportId === 'sport-1') return { id: 'enroll-1', member_id: memberId, sport_id: sportId };
                 return null;
@@ -18,6 +21,7 @@ vi.mock('../infrastructure/PostgresEnrollmentRepository.js', () => {
             }
             async create(data: any) { return { id: 'new-enrollment', ...data }; }
             async update(id: string, data: any) { return { id, ...data }; }
+            async delete(id: string) { return; }
             async softDelete(id: string) { return; }
         }
     };
