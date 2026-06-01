@@ -29,6 +29,12 @@ describe('EnrollmentController', () => {
     });
 
     describe('create', () => {
+        it('debe devolver status 400 si la validación falla (ej. faltan campos)', async () => {
+            mockCreateUseCase.execute.mockRejectedValueOnce(new Error('Faltan campos obligatorios'));
+            await controller.create(mockRequest as any, mockReply as any);
+            expect(mockReply.status).toHaveBeenCalledWith(400);
+            expect(mockReply.send).toHaveBeenCalledWith({ error: 'Faltan campos obligatorios' });
+        });
         it('debe devolver status 201 y los datos si la inscripción es exitosa', async () => {
             const mockEnrollment = { id: 'enrollment-1', member_id: 'member-1', sport_id: 'sport-1' };
             mockCreateUseCase.execute.mockResolvedValueOnce(mockEnrollment);
