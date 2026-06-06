@@ -24,6 +24,35 @@ enum MemberStatus {
     Suspendido
 }
 
+enum PaymentStatus {
+    Pending
+    Paid
+    Canceled
+}
+
+enum LockerStatus {
+    Available
+    Occupied
+    Maintenance
+}
+
+model Payment {
+    id              String         @id @default(uuid())
+    amount          Float
+    month           Int
+    year            Int
+    status          PaymentStatus  @default(Pending)
+    due_date        DateTime      @db.Date
+    payment_date    DateTime?     @db.Date
+    member_id       String
+    member          Member        @relation(fields: [member_id], references: [id])
+    created_at      DateTime      @default(now())
+    updated_at      DateTime      @updatedAt
+    deleted_at      DateTime?     @db.Timestamp
+
+    @@map("payments") // Para que en la DB la tabla se llame 'payments' en minúscula
+}
+
 model Member {
     id         String         @id @default(uuid())
     dni        String         @unique
@@ -33,6 +62,72 @@ model Member {
     category   MemberCategory
     status     MemberStatus   @default(Activo)
     created_at DateTime       @default(now())
+    medicalCertificates MedicalCertificate[] //un miembro ouede tener muchos certificados
+
+    // Relación con Payment
+    payments    Payment[]
+    enrollments Enrollment[]
+    lockers     Locker[]
 
     @@map("members") // Para que en la DB la tabla se llame 'members' en minúscula
+}
+
+
+model Sport {
+    id                           String       @id @default(uuid())
+    name                         String       @unique
+    description                  String
+    max_capacity                 Int
+    additional_price             Decimal      @db.Decimal(10, 2)
+    requires_medical_certificate Boolean      @default(false)
+    created_at                   DateTime     @default(now())
+    enrollments                  Enrollment[]
+
+    @@map("sports")
+}
+
+
+model Locker {
+    id         String       @id @default(uuid())
+    number     Int          @unique
+    location   String
+    status     LockerStatus @default(Available)
+    member_id  String?
+    member     Member?      @relation(fields: [member_id], references: [id], onDelete: SetNull)
+    created_at DateTime     @default(now())
+
+    @@index([member_id])
+    @@map("lockers")
+}
+
+model Enrollment {
+    id              String   @id @default(uuid())
+    member_id       String
+    sport_id        String
+    enrollment_date DateTime @default(now())
+    is_active       Boolean  @default(true)
+    created_at      DateTime @default(now())
+
+    member          Member   @relation(fields: [member_id], references: [id])
+    sport           Sport    @relation(fields: [sport_id], references: [id])
+
+    @@unique([member_id, sport_id])
+    @@index([member_id])
+    @@index([sport_id])
+    @@map("enrollments")
+}
+
+model MedicalCertificate {
+  id             String    @id @default(uuid())
+  issueDate      DateTime  @default(now())
+  expiryDate     DateTime
+  doctorLicense  String
+  isValidated    Boolean   @default(true)
+  deletedAt      DateTime?
+
+  memberId       String
+  member         Member    @relation(fields: [memberId], references: [id])
+
+  @@map("medical_certificates")
+
 }
