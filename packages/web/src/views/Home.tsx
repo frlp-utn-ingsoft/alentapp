@@ -1,5 +1,5 @@
 import { Box, SimpleGrid, Heading, Text, VStack } from "@chakra-ui/react";
-import { LuUsers } from "react-icons/lu";
+import { LuUsers, LuDumbbell, LuClipboardList, LuWallet, LuShieldAlert } from "react-icons/lu";
 import { SectionCard } from "../components/SectionCard";
 
 export function HomeView() {
@@ -31,23 +31,40 @@ export function HomeView() {
           icon={LuUsers}
         />
 
-        {/* Future sections can be added here following the same pattern */}
-        <Box 
-          p="6" 
-          bg="bg.muted/30" 
-          borderRadius="2xl" 
-          borderWidth="1px" 
-          borderColor="border.subtle"
-          borderStyle="dashed"
-          display="flex"
-          alignItems="center"
-          justifyContent="center"
-          minH="250px"
-        >
-          <VStack>
-            <Text color="fg.muted" fontWeight="medium">Próximamente nuevas secciones</Text>
-          </VStack>
-        </Box>
+        <SectionCard 
+          title="Deportes"
+          description="Gestiona el catálogo de deportes del club, sus cupos, precios y requisitos de certificado médico."
+          to="/sports"
+          icon={LuDumbbell}
+        />
+
+        <SectionCard 
+          title="Inscripciones"
+          description="Administra las inscripciones de socios en los deportes, controla cupos disponibles y estados."
+          to="/enrollments"
+          icon={LuClipboardList}
+        />
+
+        <SectionCard
+          title="Pagos"
+          description="Registra pagos mensuales, consulta estados de deuda y administra comprobantes financieros."
+          to="/payments"
+          icon={LuWallet}
+        />
+
+        <SectionCard
+          title="Sanciones"
+          description="Registrá y gestioná las medidas disciplinarias aplicadas a los socios por la comisión directiva."
+          to="/disciplines"
+          icon={LuShieldAlert}
+        />
+        <SectionCard 
+          title="Préstamos"
+          description="Gestiona los préstamos de materiales y recursos a los socios de categorías autorizadas."
+          to="/equipment-loans"
+          icon={LuClipboardList}
+        />
+                
       </SimpleGrid>
     </Box>
   );
