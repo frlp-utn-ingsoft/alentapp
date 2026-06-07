@@ -1,5 +1,7 @@
+// packages/web/src/views/Home.tsx
+
 import { Box, SimpleGrid, Heading, Text, VStack } from "@chakra-ui/react";
-import { LuUsers } from "react-icons/lu";
+import { LuUsers, LuDumbbell, LuCreditCard, LuVolleyball } from "react-icons/lu";
 import { SectionCard } from "../components/SectionCard";
 
 export function HomeView() {
@@ -24,6 +26,7 @@ export function HomeView() {
       </VStack>
 
       <SimpleGrid columns={{ base: 1, md: 2, lg: 3 }} gap="8">
+        
         <SectionCard 
           title="Miembros"
           description="Administra el padrón de socios, sus categorías, estados de cuenta y datos personales."
@@ -31,7 +34,27 @@ export function HomeView() {
           icon={LuUsers}
         />
 
-        {/* Future sections can be added here following the same pattern */}
+        <SectionCard 
+          title="Deportes"
+          description="Crea deportes, definiendo su capacidad, precio adicional y necesidad de certificado médico."
+          to="/sports"
+          icon={LuDumbbell}
+        />
+
+        <SectionCard 
+          title="Pagos"
+          description="Administra el cobro de cuotas, registra transacciones manuales, emite comprobantes y controla la morosidad."
+          to="/payments"
+          icon={LuCreditCard}
+        />
+
+        <SectionCard 
+          title="Equipos Prestados"
+          description="Administra la salida de equipos, gestiona fechas de devolución, supervisa el estado de los activos y vincula responsables."
+          to="/equipment-loans"
+          icon={LuVolleyball}
+        />
+
         <Box 
           p="6" 
           bg="bg.muted/30" 
